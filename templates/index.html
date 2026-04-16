@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpamShield AI — Gmail Spam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ══════════════════ GRID BACKGROUND ══════════════════ -->
+<div class="grid-bg"></div>
+<div class="scan-line"></div>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <span class="logo-text">SpamShield<span class="logo-ai">AI</span></span>
+    </div>
+
+    <nav class="nav-status">
+      <div id="status-badge" class="status-badge offline">
+        <span class="status-dot"></span>
+        <span id="status-text">Not Connected</span>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      {% if user %}
+      <div class="user-chip">
+        {% if user.picture %}
+        <img src="{{ user.picture }}" alt="{{ user.name }}" class="user-avatar">
+        {% endif %}
+        <span class="user-name">{{ user.name }}</span>
+      </div>
+      <a href="/logout" class="btn btn-ghost">Sign Out</a>
+      {% else %}
+      <a href="/login" class="btn btn-primary" id="login-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="google-icon">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main class="main">
+
+  <!-- ── LOGIN SCREEN ── -->
+  {% if not user %}
+  <section class="hero-section" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Powered by Naive Bayes + TF-IDF</div>
+      <h1 class="hero-title">
+        Detect Spam.<br>
+        <span class="accent">Stay Protected.</span>
+      </h1>
+      <p class="hero-desc">
+        Connect your Gmail and let AI automatically scan your inbox for spam,
+        phishing attempts, and suspicious emails — in real time.
+      </p>
+      <div class="hero-features">
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          ML Spam Detection
+        </div>
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Phishing Link Scanner
+        </div>
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Spam Analytics
+        </div>
+      </div>
+      <a href="/login" class="btn btn-primary btn-lg">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Sign in with Google
+      </a>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal-card">
+        <div class="terminal-header">
+          <span class="term-dot red"></span>
+          <span class="term-dot yellow"></span>
+          <span class="term-dot green"></span>
+          <span class="term-title">spam_detector.py</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-line"><span class="term-comment"># Analyzing inbox...</span></div>
+          <div class="term-line"><span class="term-kw">model</span> = load(<span class="term-str">'spam_model.pkl'</span>)</div>
+          <div class="term-line"><span class="term-kw">emails</span> = fetch_gmail(<span class="term-num">50</span>)</div>
+          <div class="term-line">&nbsp;</div>
+          <div class="term-line"><span class="term-comment"># Results:</span></div>
+          <div class="term-line"><span class="term-spam">🔴 SPAM</span>  <span class="term-dim">confidence: 98.2%</span></div>
+          <div class="term-line term-blink"><span class="term-ham">🟢 SAFE</span>  <span class="term-dim">confidence: 95.7%</span></div>
+          <div class="term-line"><span class="term-spam">🔴 SPAM</span>  <span class="term-dim">⚠️  phishing link</span></div>
+          <div class="term-line"><span class="term-ham">🟢 SAFE</span>  <span class="term-dim">confidence: 91.3%</span></div>
+          <div class="term-line"><span class="term-cursor">█</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ── DASHBOARD ── -->
+  {% if user %}
+  <section class="dashboard" id="dashboard">
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="stats-row" style="display:none">
+      <div class="stat-card">
+        <div class="stat-label">Total Scanned</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card stat-card--spam">
+        <div class="stat-label">Spam Detected</div>
+        <div class="stat-value" id="stat-spam">—</div>
+      </div>
+      <div class="stat-card stat-card--safe">
+        <div class="stat-label">Safe Emails</div>
+        <div class="stat-value" id="stat-safe">—</div>
+      </div>
+      <div class="stat-card stat-card--pct">
+        <div class="stat-label">Spam Rate</div>
+        <div class="stat-value" id="stat-pct">—</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">Inbox Analysis</h2>
+        <span class="email-count" id="email-count"></span>
+      </div>
+      <div class="toolbar-right">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search emails…" oninput="filterEmails()">
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" onclick="setFilter('all', this)">All</button>
+          <button class="filter-tab" data-filter="spam" onclick="setFilter('spam', this)">Spam</button>
+          <button class="filter-tab" data-filter="safe" onclick="setFilter('safe', this)">Safe</button>
+        </div>
+        <button class="btn btn-primary" id="refresh-btn" onclick="fetchEmails()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" id="refresh-icon">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Scan Inbox
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading-state" class="loading-state" style="display:none">
+      <div class="loader-ring"></div>
+      <p>Scanning your inbox with AI…</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+      <p>Click <strong>Scan Inbox</strong> to analyze your emails</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-state" class="error-state" style="display:none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="error-message">An error occurred.</span>
+    </div>
+
+    <!-- Email Table -->
+    <div id="table-wrap" class="table-wrap" style="display:none">
+      <table class="email-table" id="email-table">
+        <thead>
+          <tr>
+            <th class="th-status">Status</th>
+            <th class="th-sender">Sender</th>
+            <th class="th-subject">Subject</th>
+            <th class="th-date">Date</th>
+            <th class="th-conf">Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="email-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Chart -->
+    <div id="chart-wrap" class="chart-wrap" style="display:none">
+      <h3 class="chart-title">Spam Distribution</h3>
+      <div class="chart-row">
+        <div class="donut-wrap">
+          <svg class="donut-chart" viewBox="0 0 120 120" id="donut-svg">
+            <circle class="donut-bg" cx="60" cy="60" r="50" fill="none" stroke-width="16"/>
+            <circle class="donut-spam" id="donut-spam-arc" cx="60" cy="60" r="50" fill="none" stroke-width="16"
+              stroke-dasharray="0 314" stroke-dashoffset="78.5" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="donut-label">
+            <span id="donut-pct">0%</span>
+            <small>spam</small>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot spam"></span>
+            <span id="legend-spam-count">0 spam emails</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot safe"></span>
+            <span id="legend-safe-count">0 safe emails</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  {% endif %}
+
+</main>
+
+<!-- ══════════════════ MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div id="modal-badge"></div>
+      <h3 id="modal-subject"></h3>
+    </div>
+    <div class="modal-meta">
+      <div class="meta-item"><span class="meta-label">From</span><span id="modal-sender"></span></div>
+      <div class="meta-item"><span class="meta-label">Date</span><span id="modal-date"></span></div>
+      <div class="meta-item"><span class="meta-label">Confidence</span><span id="modal-conf"></span></div>
+    </div>
+    <div id="modal-phishing" class="modal-phishing" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span id="modal-phishing-text"></span>
+    </div>
+    <div class="modal-body-wrap">
+      <p id="modal-body"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="footer">
+  <span>SpamShield AI — Flask + Scikit-learn + Gmail API</span>
+  <span class="footer-sep">|</span>
+  <span>Read-only Gmail access. No emails are stored.</span>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
