@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: email-spam-detector
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: REDIRECT_URI
+        # IMPORTANT: Replace with your actual Render URL after deploying!
+        value: https://your-app-name.onrender.com/oauth2callback
+    secretFiles:
+      - name: credentials.json
+        # You will need to paste the contents of your local credentials.json in the Render Dashboard
+        content: ""
