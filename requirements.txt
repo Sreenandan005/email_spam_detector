@@ -12,9 +12,9 @@ google-auth-httplib2==0.2.0
 google-api-python-client==2.131.0
 
 # ─── Machine Learning ─────────────────────────────────────────────────────────
-scikit-learn==1.5.0
-pandas==2.2.2
-numpy==1.26.4
+scikit-learn
+pandas
+numpy
 
 # ─── Utilities ────────────────────────────────────────────────────────────────
 requests==2.32.3
