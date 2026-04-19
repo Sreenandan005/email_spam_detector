@@ -32,7 +32,12 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # ─── OAuth2 Config ────────────────────────────────────────────────────────────
-CLIENT_SECRETS_FILE = "credentials.json"
+# Check Render's secret file path first, then fall back to local path
+CLIENT_SECRETS_FILE = (
+    "/etc/secrets/credentials.json"
+    if os.path.exists("/etc/secrets/credentials.json")
+    else "credentials.json"
+)
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/userinfo.email",
